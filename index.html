@@ -125,6 +125,7 @@ body .stations button{background:rgba(255,255,255,.06);box-shadow:inset 0 1px 0 
 body.v-eink .stations{background:#fff;border:2px solid #000}
 body.v-eink .stations button{box-shadow:none}
 body.v-eink #viz{display:none}
+#viz.soft{-webkit-mask-image:radial-gradient(closest-side,#000 35%,transparent);mask-image:radial-gradient(closest-side,#000 35%,transparent);-webkit-mask-size:100% 100%;mask-size:100% 100%}
 body.big .stations{flex-wrap:nowrap}
 body.big .stations button{flex:1 1 auto;padding-inline:.75em}
 .alm span{display:inline-flex;align-items:center;gap:.4em}
@@ -334,7 +335,7 @@ function ensureEQ() {
   if (analyser) return true;
   try {
     const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return false;
-    actx = new AC(); analyser = actx.createAnalyser(); analyser.fftSize = 256; analyser.smoothingTimeConstant = .78;
+    actx = new AC(); analyser = actx.createAnalyser(); analyser.fftSize = 2048; analyser.smoothingTimeConstant = .8; analyser.minDecibels = -90; analyser.maxDecibels = -22;
     actx.createMediaElementSource(auCors).connect(analyser); analyser.connect(actx.destination);
     freq = new Uint8Array(analyser.frequencyBinCount); return true;
   } catch (e) { analyser = null; return false; }
@@ -457,7 +458,7 @@ $('wxBtn').addEventListener('click', locate);
 try { if (localStorage.getItem(LOCKEY) === 'on') locate(); } catch (e) {}
 setInterval(getWx, 18e5);
 
-/* light visualizer (simulated, cross-origin streams can't be measured) */
+/* visualizer: a real EQ from the stream where the broadcaster allows it, soft station light otherwise */
 const vz = $('viz'), vx = vz.getContext('2d');
 let vLev = [], hueT = 0;
 function drawViz(t) {
@@ -467,13 +468,14 @@ function drawViz(t) {
   vx.setTransform(r, 0, 0, r, 0, 0); vx.clearRect(0, 0, w, h);
   const hs = (CFG.hues && CFG.hues[si]) || [32, 220];
   const drift = (Math.sin(t * .05) + 1) / 2, h1 = hs[0] + drift * 25, h2 = hs[1] - drift * 25;
-  if (liveEQ && playing && analyser) {
+  const eq = liveEQ && playing && analyser; vz.classList.toggle('soft', !eq);
+  if (eq) {
     analyser.getByteFrequencyData(freq);
-    const n = Math.max(16, Math.round(w / 12)), bins = freq.length * .72;
+    const n = Math.max(16, Math.round(w / 12)), L = freq.length, nyq = actx.sampleRate / 2, fLo = 35, fHi = Math.min(16000, nyq);
     if (vLev.length !== n) vLev = Array(n).fill(0);
     const bw = w / n, mid = h / 2;
     for (let i = 0; i < n; i++) {
-      const a0 = Math.floor(Math.pow(i / n, 1.6) * bins), a1 = Math.max(a0 + 1, Math.floor(Math.pow((i + 1) / n, 1.6) * bins));
+      const a0 = Math.floor(fLo * Math.pow(fHi / fLo, i / n) / nyq * L), a1 = Math.max(a0 + 1, Math.ceil(fLo * Math.pow(fHi / fLo, (i + 1) / n) / nyq * L));
       let m = 0; for (let k = a0; k < a1; k++) m = Math.max(m, freq[k]);
       const lv = m / 255; vLev[i] += (lv - vLev[i]) * (lv > vLev[i] ? .6 : .18);
       const hh = Math.max(1.5, vLev[i] * h * .95), x = i * bw + bw * .18, f = i / (n - 1), hue = h1 + (h2 - h1) * f;
