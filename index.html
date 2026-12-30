@@ -56,9 +56,6 @@ body.lay-strip .foot{grid-column:3;grid-row:2;flex-direction:column;align-items:
 .song{grid-row:2;font-size:1.1em;font-weight:600;color:var(--accent)}
 .art{grid-row:3;font-size:.95em;font-style:italic;opacity:.9}
 .np:not(.meta) .npl,.np:not(.meta) .song,.np:not(.meta) .art{display:none}
-.np.meta .meter{display:none}
-.meter{grid-row:1/4;grid-column:2;display:flex;align-items:flex-end;gap:.18em;height:2.6em}
-.meter i{display:block;width:.32em;height:15%;background:var(--accent);opacity:.75;border-radius:1px;transition:height .12s}
 .row{display:flex;align-items:center;gap:.9em}
 .ctl{width:2.9em;height:2.9em;border-radius:50%;display:grid;place-items:center;border:0;flex:none}
 .ctl svg{width:1.15em;height:1.15em}
@@ -100,7 +97,6 @@ body.v-eink #stage img.alt{opacity:0!important}
 body.v-eink .panel,body.v-eink .np{background:#fff!important;color:#000;border:2px solid #000!important;box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
 body.v-eink .panel::before,body.v-eink .panel::after{display:none!important}
 body.v-eink .ctl{background:#fff!important;border:2px solid #000!important;color:#000!important;box-shadow:none!important}
-body.v-eink .meter i{transition:none}
 body.v-eink *{text-shadow:none!important}
 body.v-eink @media (prefers-reduced-motion:reduce){#fog,.beam{display:none}}
 
@@ -147,13 +143,12 @@ body.big .stations button{flex:1 1 auto;padding-inline:.75em}
         <div><h1 class="name">The Night Arcade</h1><p class="sub">Lofi radio</p></div>
         <div class="clock"><svg id="moon" viewBox="0 0 40 40" aria-hidden="true"></svg><div><div id="time">--:--</div><div id="phase" style="font-size:.72em;opacity:.75;font-family:var(--body)"></div></div></div>
       </div>
-      <div class="alm" id="alm"><span id="sun"></span><span id="wx"><button id="wxBtn" type="button">Show sunrise, sunset and weather here</button></span><canvas id="viz" aria-hidden="true"></canvas></div>
+      <div class="alm" id="alm"><span id="sun"></span><span id="wx"><button id="wxBtn" type="button">Show sunrise, sunset and weather here</button></span><canvas id="viz" role="img" aria-label="Station light"></canvas></div>
       <div class="np" id="np">
         <div class="st"><span class="lamp"></span><span id="stname">Station</span></div>
         <div class="tt" id="track">Track title</div>
         <div class="ar" id="artist">Artist</div>
         <div class="npl">Now playing</div><div class="song" id="song"></div><div class="art" id="artistNow"></div>
-        <div class="meter" id="meter"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
       </div>
       <div class="row">
         <button class="ctl" id="prev" aria-label="Previous station"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 5h2v14H6zM20 5v14L9 12z"/></svg></button>
@@ -170,7 +165,7 @@ body.big .stations button{flex:1 1 auto;padding-inline:.75em}
   <ul role="menu" id="optList"></ul></div>
 <script>
 {
-const CFG = {"id": "lofi", "aspect": 0.75, "portrait": true, "focal": [0.47, 0.42], "sideK": 1.3, "sideW": 34, "dock": {"x": 0.5, "b": 0.04, "w": 40}, "fogColor": [200, 208, 228], "fog": [{"y": 0.6, "h": 0.4, "scale": 1.1, "speed": 0.9, "a": 0.5, "feather": 0.6}, {"y": 0.7, "h": 0.3, "scale": 0.7, "speed": -0.5, "a": 0.36, "fine": 1, "feather": 0.5}, {"y": 0.36, "h": 0.3, "scale": 1.3, "speed": 0.3, "a": 0.12, "feather": 0.5, "featherB": 0.5}], "particles": {"n": 90, "x0": 0, "x1": 1, "y0": 0, "y1": 1, "vy": 11, "vx": 1.2, "r": 0.7, "streak": 2.4, "color": "rgba(225,230,240,.55)"}, "stations": [["Code Radio", "Jazzy beats for coding", "Plano, Texas, US", "https://coderadio-admin-v2.freecodecamp.org/listen/coderadio/radio.mp3", "https://coderadio-admin-v2.freecodecamp.org/api/nowplaying/coderadio"], ["Hunter.FM Lo-Fi", "Lofi hip hop around the clock", "Brazil", "https://live.hunter.fm/lofi_normal", ""], ["Kalizo Lo-fi", "Relax and study beats", "France", "https://streams.dez.ovh/listen/chillofi/radio.mp3", "https://azc.rdstream-5677.dez.ovh/api/nowplaying_static/chillofi.json"], ["Isla Negra Slowbeat", "Slow beats and downtempo", "Chile", "https://radioislanegra.org/radio/8010/basic.aac", "https://radioislanegra.org/api/nowplaying/slow"], ["ISEKOI Chill Zone", "Warm, steady chill electronica", "France", "https://public.isekoi-radio.com/listen/chill/radio.mp3", "https://public.isekoi-radio.com/api/nowplaying/chill"]], "audio": true};
+const CFG = {"id": "lofi", "aspect": 0.75, "portrait": true, "focal": [0.47, 0.42], "sideK": 1.3, "sideW": 34, "dock": {"x": 0.5, "b": 0.04, "w": 40}, "fogColor": [200, 208, 228], "fog": [{"y": 0.6, "h": 0.4, "scale": 1.1, "speed": 0.9, "a": 0.5, "feather": 0.6}, {"y": 0.7, "h": 0.3, "scale": 0.7, "speed": -0.5, "a": 0.36, "fine": 1, "feather": 0.5}, {"y": 0.36, "h": 0.3, "scale": 1.3, "speed": 0.3, "a": 0.12, "feather": 0.5, "featherB": 0.5}], "particles": {"n": 90, "x0": 0, "x1": 1, "y0": 0, "y1": 1, "vy": 11, "vx": 1.2, "r": 0.7, "streak": 2.4, "color": "rgba(225,230,240,.55)"}, "stations": [["Code Radio", "Jazzy beats for coding", "Plano, Texas, US", "https://coderadio-admin-v2.freecodecamp.org/listen/coderadio/radio.mp3", "https://coderadio-admin-v2.freecodecamp.org/api/nowplaying/coderadio"], ["Hunter.FM Lo-Fi", "Lofi hip hop around the clock", "Brazil", "https://live.hunter.fm/lofi_normal", ""], ["Kalizo Lo-fi", "Relax and study beats", "France", "https://streams.dez.ovh/listen/chillofi/radio.mp3", "https://azc.rdstream-5677.dez.ovh/api/nowplaying_static/chillofi.json"], ["Isla Negra Slowbeat", "Slow beats and downtempo", "Chile", "https://radioislanegra.org/radio/8010/basic.aac", "https://radioislanegra.org/api/nowplaying/slow"], ["ISEKOI Chill Zone", "Warm, steady chill electronica", "France", "https://public.isekoi-radio.com/listen/chill/radio.mp3", "https://public.isekoi-radio.com/api/nowplaying/chill"]], "audio": true, "hues": [[32, 175], [285, 330], [18, 265], [195, 150], [262, 188]]};
 const $ = id => document.getElementById(id);
 const body = document.body;
 const stage = $('stage'), scene = $('scene'), con = $('console'), fogC = $('fog');
@@ -321,8 +316,31 @@ function drawStatic() { fx.clearRect(0, 0, fogC.width, fogC.height); }
 /* radio state */
 const ST = CFG.stations, AUDIO = !!CFG.audio;
 let si = 0, playing = false, status = '';
-const au = AUDIO ? new Audio() : null;
-if (au) { au.preload = 'none'; au.volume = .7; }
+const auPlain = AUDIO ? new Audio() : null, auCors = AUDIO ? new Audio() : null;
+if (auCors) { auCors.crossOrigin = 'anonymous'; }
+[auPlain, auCors].forEach(a => { if (a) { a.preload = 'none'; a.volume = .7; } });
+let au = auPlain, actx = null, analyser = null, freq = null, liveEQ = false;
+const corsOK = {};
+function checkCors(url) {
+  if (url in corsOK) return;
+  corsOK[url] = null;
+  const c = new AbortController(), tm = setTimeout(() => c.abort(), 6000);
+  fetch(url, { mode: 'cors', signal: c.signal, cache: 'no-store' })
+    .then(r => { corsOK[url] = r.type === 'cors' && r.ok; c.abort(); })
+    .catch(() => { if (corsOK[url] === null) corsOK[url] = false; })
+    .finally(() => { clearTimeout(tm); setVizLabel(); });
+}
+function ensureEQ() {
+  if (analyser) return true;
+  try {
+    const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return false;
+    actx = new AC(); analyser = actx.createAnalyser(); analyser.fftSize = 256; analyser.smoothingTimeConstant = .78;
+    actx.createMediaElementSource(auCors).connect(analyser); analyser.connect(actx.destination);
+    freq = new Uint8Array(analyser.frequencyBinCount); return true;
+  } catch (e) { analyser = null; return false; }
+}
+function setVizLabel() { const v = document.getElementById('viz'); if (v) v.setAttribute('aria-label', liveEQ ? 'Live EQ' : 'Station light'); }
+if (AUDIO) ST.forEach((s, i) => setTimeout(() => checkCors(s[3]), 400 + i * 700));
 $('stations').innerHTML = ST.map((s, i) => `<button data-i="${i}" aria-pressed="false">${s[0]}</button>`).join('');
 function paint() {
   const s = ST[si];
@@ -337,16 +355,25 @@ let want = false;
 function start() {
   if (!au) { playing = true; paint(); return; }
   want = true; status = 'tuning'; paint();
-  au.src = ST[si][3];
+  const url = ST[si][3];
+  [auPlain, auCors].forEach(a => { a.pause(); a.removeAttribute('src'); });
+  liveEQ = corsOK[url] === true && ensureEQ();
+  au = liveEQ ? auCors : auPlain;
+  if (liveEQ && actx.state !== 'running') actx.resume().catch(() => {});
+  setVizLabel();
+  au.src = url;
   const p = au.play();
   if (p && p.catch) p.catch(() => { if (want) { status = "station not answering"; playing = false; want = false; paint(); } });
 }
-function stop() { clearMeta(); want = false; playing = false; status = ''; if (au) { au.pause(); au.removeAttribute('src'); au.load(); } paint(); }
-if (au) {
-  au.addEventListener('playing', () => { if (want) { playing = true; status = ''; paint(); getMeta(); } });
-  au.addEventListener('waiting', () => { if (want) { status = 'tuning'; paint(); } });
-  au.addEventListener('error', () => { if (want) { want = false; playing = false; status = "station not answering"; paint(); } });
-}
+function stop() { clearMeta(); want = false; playing = false; status = ''; [auPlain, auCors].forEach(a => { if (a) { a.pause(); a.removeAttribute('src'); a.load(); } }); liveEQ = false; setVizLabel(); paint(); }
+[auPlain, auCors].forEach(a => { if (!a) return;
+  a.addEventListener('playing', () => { if (want && a === au) { playing = true; status = ''; paint(); getMeta(); } });
+  a.addEventListener('waiting', () => { if (want && a === au) { status = 'tuning'; paint(); } });
+  a.addEventListener('error', () => {
+    if (!want || a !== au) return;
+    if (a === auCors) { corsOK[ST[si][3]] = false; liveEQ = false; start(); return; }
+    want = false; playing = false; status = "station not answering"; paint(); });
+});
 let metaT = 0, metaFor = -1;
 function clearMeta() { $('np').classList.remove('meta'); $('song').textContent = ''; $('artistNow').textContent = ''; }
 function getMeta() {
@@ -366,7 +393,7 @@ $('stations').addEventListener('click', e => { const b = e.target.closest('butto
 $('prev').onclick = () => setStation(si - 1);
 $('next').onclick = () => setStation(si + 1);
 $('play').onclick = () => (want || playing) ? stop() : start();
-$('volume').addEventListener('input', e => { if (au) au.volume = e.target.value / 100; });
+$('volume').addEventListener('input', e => { [auPlain, auCors].forEach(a => { if (a) a.volume = e.target.value / 100; }); });
 paint();
 
 /* clock + moon */
@@ -432,31 +459,43 @@ setInterval(getWx, 18e5);
 
 /* light visualizer (simulated, cross-origin streams can't be measured) */
 const vz = $('viz'), vx = vz.getContext('2d');
-let vLev = [];
+let vLev = [], hueT = 0;
 function drawViz(t) {
   const r = Math.min(2, devicePixelRatio || 1), w = vz.clientWidth, h = vz.clientHeight;
   if (!w || !h) return;
   if (vz.width !== Math.round(w * r)) { vz.width = Math.round(w * r); vz.height = Math.round(h * r); }
-  const n = Math.max(12, Math.round(w / 11));
-  if (vLev.length !== n) vLev = Array(n).fill(.05);
   vx.setTransform(r, 0, 0, r, 0, 0); vx.clearRect(0, 0, w, h);
-  const bw = w / n, mid = h / 2;
-  for (let i = 0; i < n; i++) {
-    const beat = .55 + .45 * Math.abs(Math.sin(t * 2.1 + i * .05));
-    const target = playing ? (.12 + .88 * n1(t * 3.2 + i * .45) * beat * (1 - Math.abs(i / (n - 1) - .5) * .7)) : .05 + .03 * Math.sin(t * .8 + i * .4);
-    vLev[i] += (target - vLev[i]) * (playing ? .35 : .08);
-    const hh = Math.max(1.5, vLev[i] * h * .9), x = i * bw + bw * .2, f = i / (n - 1);
-    const g = vx.createLinearGradient(0, mid - hh / 2, 0, mid + hh / 2);
-    const amber = 'rgba(242,183,115,', blue = 'rgba(120,150,235,';
-    const c = f < .5 ? amber : blue;
-    g.addColorStop(0, c + '0)'); g.addColorStop(.5, c + (playing ? '.95)' : '.45)')); g.addColorStop(1, c + '0)');
-    vx.shadowColor = f < .5 ? 'rgba(242,183,115,.8)' : 'rgba(120,150,235,.8)'; vx.shadowBlur = playing ? 8 : 3;
-    vx.fillStyle = g; vx.fillRect(x, mid - hh / 2, bw * .6, hh);
+  const hs = (CFG.hues && CFG.hues[si]) || [32, 220];
+  const drift = (Math.sin(t * .05) + 1) / 2, h1 = hs[0] + drift * 25, h2 = hs[1] - drift * 25;
+  if (liveEQ && playing && analyser) {
+    analyser.getByteFrequencyData(freq);
+    const n = Math.max(16, Math.round(w / 12)), bins = freq.length * .72;
+    if (vLev.length !== n) vLev = Array(n).fill(0);
+    const bw = w / n, mid = h / 2;
+    for (let i = 0; i < n; i++) {
+      const a0 = Math.floor(Math.pow(i / n, 1.6) * bins), a1 = Math.max(a0 + 1, Math.floor(Math.pow((i + 1) / n, 1.6) * bins));
+      let m = 0; for (let k = a0; k < a1; k++) m = Math.max(m, freq[k]);
+      const lv = m / 255; vLev[i] += (lv - vLev[i]) * (lv > vLev[i] ? .6 : .18);
+      const hh = Math.max(1.5, vLev[i] * h * .95), x = i * bw + bw * .18, f = i / (n - 1), hue = h1 + (h2 - h1) * f;
+      const g = vx.createLinearGradient(0, mid - hh / 2, 0, mid + hh / 2);
+      g.addColorStop(0, `hsla(${hue},80%,70%,0)`); g.addColorStop(.5, `hsla(${hue},85%,68%,.95)`); g.addColorStop(1, `hsla(${hue},80%,70%,0)`);
+      vx.shadowColor = `hsla(${hue},90%,65%,.8)`; vx.shadowBlur = 8; vx.fillStyle = g; vx.fillRect(x, mid - hh / 2, bw * .64, hh);
+    }
+    return;
+  }
+  // soft colour light, no bars: slow drifting glows in the station's hues
+  vx.shadowBlur = 0;
+  const on = playing ? 1 : .35;
+  for (let k = 0; k < 3; k++) {
+    const cx = w * (.2 + .6 * ((Math.sin(t * (.07 + k * .03) + k * 2.1) + 1) / 2)), cy = h / 2, rr = w * (.28 + .06 * Math.sin(t * .11 + k));
+    const hue = k === 1 ? h2 : h1 + (h2 - h1) * (k / 2);
+    const g = vx.createRadialGradient(cx, cy, 0, cx, cy, rr);
+    g.addColorStop(0, `hsla(${hue},75%,62%,${.42 * on})`); g.addColorStop(1, `hsla(${hue},75%,62%,0)`);
+    vx.fillStyle = g; vx.fillRect(0, 0, w, h);
   }
 }
 
 /* animation loop */
-const meter = [...$('meter').children];
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const alt = document.querySelector('#stage img.alt');
 let last = 0;
@@ -481,7 +520,6 @@ function frame(ts) {
   }
   if (!reduce) drawFog(t);
   if (body.classList.contains('big')) drawViz(t);
-  meter.forEach((m, i) => m.style.height = playing ? (20 + 80 * n1(t * 6 + i * 3.7)) + '%' : '12%');
 }
 layout();
 if (document.fonts && document.fonts.ready) document.fonts.ready.then(layout);
