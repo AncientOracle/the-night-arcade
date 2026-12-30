@@ -24,7 +24,9 @@ button{font:inherit;color:inherit;cursor:pointer}
 /* layouts */
 body.lay-stack #scene{position:relative;inset:auto;width:100%}
 body.lay-strip #scene{bottom:auto}
-body.lay-side #scene{right:auto;box-shadow:0 0 90px 20px rgba(0,0,0,.85)}
+body.lay-side #scene{right:auto}
+body.lay-side #scene::after{content:'';position:absolute;top:0;right:0;bottom:0;width:22%;pointer-events:none;background:linear-gradient(to right,rgba(8,9,14,0),rgba(8,9,14,.92))}
+body.v-eink #scene::after{display:none}
 #console{position:fixed;z-index:3;font-size:calc(var(--k,1) * 16px)}
 body.lay-stack #app{position:relative;z-index:1;display:flex;flex-direction:column;min-height:100%}
 body.lay-stack #console{position:relative;margin:auto;width:min(100%,40em);padding:1em 0 1.4em}
@@ -63,7 +65,7 @@ input[type=range]::-webkit-slider-runnable-track{height:.35em;border-radius:1em;
 input[type=range]::-moz-range-track{height:.35em;border-radius:1em;background:var(--track)}
 input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:1.35em;height:1.35em;border-radius:50%;margin-top:-.5em;background:var(--knob);border:2px solid var(--accent)}
 input[type=range]::-moz-range-thumb{width:1.2em;height:1.2em;border-radius:50%;background:var(--knob);border:2px solid var(--accent)}
-.stations{display:flex;gap:.45em;overflow-x:auto;margin-top:.8em;padding-bottom:.2em;scrollbar-width:none}
+.stations{display:flex;flex-wrap:wrap;gap:.45em;margin-top:.8em;padding-bottom:.2em}
 .stations::-webkit-scrollbar{display:none}
 .stations button{flex:none;min-height:2.75em;padding:.35em .9em;font-size:.85em;border-radius:var(--chipr,.3em);background:transparent;border:1px solid var(--line)}
 .stations button[aria-pressed=true]{background:var(--accent);color:var(--onaccent);border-color:var(--accent)}
@@ -72,14 +74,19 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline
 
 /* optics */
 #optics{position:fixed;top:14px;right:14px;z-index:5;font-size:15px}
-#optics>button{min-height:44px;padding:0 1em;border-radius:22px;border:1px solid var(--line);background:var(--optbg);color:var(--ink);font-family:var(--display);letter-spacing:.05em;display:flex;align-items:center;gap:.5em}
+#optics{font-size:17px}
+#optics>button{min-height:50px;padding:0 1.1em 0 .9em;border-radius:25px;border:2px solid var(--accent);background:var(--optbg);color:var(--ink);font-family:var(--display);font-weight:600;letter-spacing:.05em;display:flex;align-items:center;gap:.55em;box-shadow:0 4px 18px rgba(0,0,0,.45)}
+#optics>button svg{width:1.25em;height:1.25em;color:var(--accent);flex:none}
+#optics>button:hover{background:var(--accent);color:var(--onaccent)}#optics>button:hover svg{color:var(--onaccent)}
+#optCur{opacity:.8;font-weight:400}
 #optics ul{list-style:none;margin:.4em 0 0;padding:.35em;position:absolute;right:0;min-width:11em;background:var(--optbg);border:1px solid var(--line);border-radius:12px;display:none}
 #optics.open ul{display:block}
 #optics li button{width:100%;min-height:44px;text-align:left;padding:0 .9em;border:0;background:transparent;border-radius:8px;display:flex;justify-content:space-between;align-items:center}
 #optics li button[aria-checked=true]{background:var(--accent);color:var(--onaccent)}
 
 /* e-ink */
-body.v-eink{background:#fff;--ink:#000;--accent:#000;--onaccent:#fff;--line:#000;--track:#bbb;--knob:#fff;--optbg:#fff}
+body.v-eink{background:#fff;--ink:#000;--accent:#000;--onaccent:#fff;--line:#000;--track:#bbb;--knob:#fff;--optbg:#fff;--moonlit:#fff;--moondark:#000}
+body.v-eink #optics>button{box-shadow:none}
 body.v-eink #bg{display:none}
 body.v-eink #stage img{filter:grayscale(1) contrast(1.15) brightness(1.08)}
 body.v-eink #fog,body.v-eink .glow,body.v-eink .beam,body.v-eink #vig{display:none}
@@ -104,18 +111,25 @@ body.v-eink .tint{display:none}
 body.lay-side #bg{filter:brightness(.3) saturate(.6) hue-rotate(200deg)}
 body.lay-dock .panel{border-radius:18px 18px 0 0;border-bottom:0}
 
+.alm{display:flex;flex-wrap:wrap;align-items:center;gap:.3em 1.1em;margin-top:.7em;font-size:.88em}
+.alm:empty{display:none}
+.alm span{display:inline-flex;align-items:center;gap:.4em}
+.alm svg{width:1.15em;height:1.15em;flex:none;color:var(--accent)}
+#wxBtn{min-height:2.4em;padding:.2em .9em;border-radius:2em;border:1px dashed var(--line);background:transparent;font-size:.95em}
+#wxBtn:hover{border-style:solid}
 </style>
 </head>
 <body>
 <div id="bg"></div>
 <div id="app">
-  <div id="scene"><div id="stage"><img src="arch.jpg" alt="Night view through a stone archway into a vaulted arcade with hanging lamps"><canvas id="fog"></canvas><div class="tint"></div><div class="glow" data-base="1" data-amp="0.08" data-sp="0.5" data-grp="" data-drop="0" style="left:47%;top:27%;width:36%;aspect-ratio:1;background:radial-gradient(closest-side,rgba(255,196,130,.20),transparent 70%);"></div><div class="glow" data-base="1" data-amp="0.1" data-sp="1.0" data-grp="" data-drop="0" style="left:46.5%;top:27.3%;width:14.28%;aspect-ratio:1;background:radial-gradient(closest-side,rgba(255,190,120,.34),transparent 70%);"></div><div class="glow" data-base="1" data-amp="0.1" data-sp="1.3" data-grp="" data-drop="0" style="left:46.3%;top:32%;width:10.88%;aspect-ratio:1;background:radial-gradient(closest-side,rgba(255,190,120,.34),transparent 70%);"></div><div class="glow" data-base="1" data-amp="0.1" data-sp="1.6" data-grp="" data-drop="0" style="left:45.8%;top:35%;width:8.84%;aspect-ratio:1;background:radial-gradient(closest-side,rgba(255,190,120,.34),transparent 70%);"></div><div class="glow" data-base="1" data-amp="0.1" data-sp="1.9" data-grp="" data-drop="0" style="left:48.5%;top:37.6%;width:6.8%;aspect-ratio:1;background:radial-gradient(closest-side,rgba(255,190,120,.34),transparent 70%);"></div><div class="glow" data-base="1" data-amp="0.1" data-sp="2.2" data-grp="" data-drop="0" style="left:50.3%;top:38.7%;width:5.44%;aspect-ratio:1;background:radial-gradient(closest-side,rgba(255,190,120,.34),transparent 70%);"></div><div class="glow" data-base="1" data-amp="0.1" data-sp="2.5" data-grp="" data-drop="0" style="left:51.9%;top:38.8%;width:5.1%;aspect-ratio:1;background:radial-gradient(closest-side,rgba(255,190,120,.34),transparent 70%);"></div><div class="glow" data-base="1" data-amp="0.12" data-sp="1.8" data-grp="" data-drop="0.003" style="left:46.5%;top:27.3%;width:4.2%;aspect-ratio:1;background:radial-gradient(closest-side,rgba(255,200,140,.95),transparent 62%);"></div><div class="glow" data-base="1" data-amp="0.12" data-sp="2.25" data-grp="" data-drop="0.003" style="left:46.3%;top:32%;width:3.2%;aspect-ratio:1;background:radial-gradient(closest-side,rgba(255,200,140,.95),transparent 62%);"></div><div class="glow" data-base="1" data-amp="0.12" data-sp="2.7" data-grp="" data-drop="0.012" style="left:45.8%;top:35%;width:2.6%;aspect-ratio:1;background:radial-gradient(closest-side,rgba(255,200,140,.95),transparent 62%);"></div><div class="glow" data-base="1" data-amp="0.12" data-sp="3.1500000000000004" data-grp="" data-drop="0.003" style="left:48.5%;top:37.6%;width:2%;aspect-ratio:1;background:radial-gradient(closest-side,rgba(255,200,140,.95),transparent 62%);"></div><div class="glow" data-base="1" data-amp="0.12" data-sp="3.6" data-grp="" data-drop="0.003" style="left:50.3%;top:38.7%;width:1.6%;aspect-ratio:1;background:radial-gradient(closest-side,rgba(255,200,140,.95),transparent 62%);"></div><div class="glow" data-base="1" data-amp="0.12" data-sp="4.05" data-grp="" data-drop="0.003" style="left:51.9%;top:38.8%;width:1.5%;aspect-ratio:1;background:radial-gradient(closest-side,rgba(255,200,140,.95),transparent 62%);"></div><div class="glow" data-base="1" data-amp="0.15" data-sp="0.4" data-grp="" data-drop="0" style="left:48%;top:70%;width:40%;height:18%;background:radial-gradient(closest-side,rgba(255,190,120,.10),transparent 70%);"></div><div id="vig"></div></div></div>
+  <div id="scene"><div id="stage"><img src="arch.jpg" alt="Night view through a stone archway into a vaulted arcade with hanging lamps"><canvas id="fog"></canvas><div class="tint"></div><div class="glow" data-base="1" data-amp="0.08" data-sp="0.5" data-grp="" data-drop="0" style="left:47%;top:27%;width:36%;aspect-ratio:1;background:radial-gradient(closest-side,rgba(255,196,130,.20),transparent 70%);"></div><div class="glow" data-base="1" data-amp="0.32" data-sp="3.0" data-grp="lamp0" data-drop="0.012" style="left:46.5%;top:27.3%;width:14.28%;aspect-ratio:1;background:radial-gradient(closest-side,rgba(255,170,90,.62),transparent 70%);"></div><div class="glow" data-base="1" data-amp="0.32" data-sp="3.7" data-grp="lamp1" data-drop="0.03" style="left:46.3%;top:32%;width:10.88%;aspect-ratio:1;background:radial-gradient(closest-side,rgba(255,170,90,.62),transparent 70%);"></div><div class="glow" data-base="1" data-amp="0.32" data-sp="4.4" data-grp="lamp2" data-drop="0.012" style="left:45.8%;top:35%;width:8.84%;aspect-ratio:1;background:radial-gradient(closest-side,rgba(255,170,90,.62),transparent 70%);"></div><div class="glow" data-base="1" data-amp="0.32" data-sp="5.1" data-grp="lamp3" data-drop="0.012" style="left:48.5%;top:37.6%;width:6.8%;aspect-ratio:1;background:radial-gradient(closest-side,rgba(255,170,90,.62),transparent 70%);"></div><div class="glow" data-base="1" data-amp="0.32" data-sp="5.8" data-grp="lamp4" data-drop="0.03" style="left:50.3%;top:38.7%;width:5.44%;aspect-ratio:1;background:radial-gradient(closest-side,rgba(255,170,90,.62),transparent 70%);"></div><div class="glow" data-base="1" data-amp="0.32" data-sp="6.5" data-grp="lamp5" data-drop="0.012" style="left:51.9%;top:38.8%;width:5.1%;aspect-ratio:1;background:radial-gradient(closest-side,rgba(255,170,90,.62),transparent 70%);"></div><div class="glow" data-base="1" data-amp="0.35" data-sp="3.0" data-grp="lamp0" data-drop="0.012" style="left:46.5%;top:27.3%;width:6.72%;aspect-ratio:1;background:radial-gradient(closest-side,rgba(255,196,128,.98),transparent 62%);"></div><div class="glow" data-base="1" data-amp="0.35" data-sp="3.7" data-grp="lamp1" data-drop="0.03" style="left:46.3%;top:32%;width:5.12%;aspect-ratio:1;background:radial-gradient(closest-side,rgba(255,196,128,.98),transparent 62%);"></div><div class="glow" data-base="1" data-amp="0.35" data-sp="4.4" data-grp="lamp2" data-drop="0.012" style="left:45.8%;top:35%;width:4.16%;aspect-ratio:1;background:radial-gradient(closest-side,rgba(255,196,128,.98),transparent 62%);"></div><div class="glow" data-base="1" data-amp="0.35" data-sp="5.1" data-grp="lamp3" data-drop="0.012" style="left:48.5%;top:37.6%;width:3.20%;aspect-ratio:1;background:radial-gradient(closest-side,rgba(255,196,128,.98),transparent 62%);"></div><div class="glow" data-base="1" data-amp="0.35" data-sp="5.8" data-grp="lamp4" data-drop="0.03" style="left:50.3%;top:38.7%;width:2.56%;aspect-ratio:1;background:radial-gradient(closest-side,rgba(255,196,128,.98),transparent 62%);"></div><div class="glow" data-base="1" data-amp="0.35" data-sp="6.5" data-grp="lamp5" data-drop="0.012" style="left:51.9%;top:38.8%;width:2.40%;aspect-ratio:1;background:radial-gradient(closest-side,rgba(255,196,128,.98),transparent 62%);"></div><div class="glow" data-base="1" data-amp="0.15" data-sp="0.4" data-grp="" data-drop="0" style="left:48%;top:70%;width:40%;height:18%;background:radial-gradient(closest-side,rgba(255,190,120,.10),transparent 70%);"></div><div id="vig"></div></div></div>
   <section id="console" aria-label="Radio">
     <div class="panel">
       <div class="head">
         <div><h1 class="name">The Night Arcade</h1><p class="sub">Lofi radio</p></div>
         <div class="clock"><svg id="moon" viewBox="0 0 40 40" aria-hidden="true"></svg><div><div id="time">--:--</div><div id="phase" style="font-size:.72em;opacity:.75;font-family:var(--body)"></div></div></div>
       </div>
+      <div class="alm" id="alm"><span id="sun"></span><span id="wx"><button id="wxBtn" type="button">Show sunrise, sunset and weather here</button></span></div>
       <div class="np" id="np">
         <div class="st"><span class="lamp"></span><span id="stname">Station</span></div>
         <div class="tt" id="track">Track title</div>
@@ -133,7 +147,7 @@ body.lay-dock .panel{border-radius:18px 18px 0 0;border-bottom:0}
     </div>
   </section>
 </div>
-<div id="optics"><button id="optBtn" aria-haspopup="true" aria-expanded="false">Optics <span id="optCur"></span></button>
+<div id="optics"><button id="optBtn" aria-haspopup="true" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="5" width="18" height="12" rx="2"/><path d="M8 21h8M12 17v4"/></svg>Optics <span id="optCur"></span></button>
   <ul role="menu" id="optList"></ul></div>
 <script>
 {
@@ -174,10 +188,11 @@ function layout() {
   body.classList.add('lay-' + lay, land ? 'land' : 'port');
   // console scale and box
   let kk, cwid = '';
-  const cwSide = Math.min(H * A, W * .58), sideW = CFG.sideW || 40;
+  const big = v === 'Desktop' && W >= 1300;
+  const cwSide = big ? Math.min(W * .55, Math.max(H * A, W * .55)) : Math.min(H * A, W * .58), sideW = CFG.sideW || 40;
   if (lay === 'float') kk = Math.min(k, (W - 32) / (CFG.dock.w * 16), H * .44 / 340);
   else if (lay === 'strip') kk = Math.min(k, W / 900, H * .3 / 170);
-  else if (lay === 'side') kk = Math.min(k * (CFG.sideK || 1), (W - cwSide - 56) / (sideW * 16), H * .8 / 340);
+  else if (lay === 'side') kk = Math.min(k * (big ? 1.6 : (CFG.sideK || 1)), (W - cwSide - 56) / (sideW * 16), H * .75 / 400);
   else kk = Math.min(k, Math.max(.72, W / 500), H * .45 / 340);
   kk = Math.max(.62, kk);
   con.style.setProperty('--k', kk.toFixed(3));
@@ -333,11 +348,45 @@ function moon() {
 }
 moon(); setInterval(moon, 30000);
 
+/* sunrise, sunset and weather for the listener's own location (Open-Meteo, free, no key) */
+const LOCKEY = 'arcade-wx';
+const ICON = { up: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 18h16M7 14a5 5 0 0 1 10 0M12 3v5M9.5 5.5 12 3l2.5 2.5"/></svg>', down: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 18h16M7 14a5 5 0 0 1 10 0M12 3v5M9.5 5.5 12 8l2.5-2.5"/></svg>', cloud: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 18h10a4 4 0 0 0 0-8 6 6 0 0 0-11.6 1.6A3.3 3.3 0 0 0 7 18z"/></svg>' };
+const WX = c => c === 0 ? 'Clear' : c <= 2 ? 'Partly cloudy' : c === 3 ? 'Cloudy' : c <= 48 ? 'Fog' : c <= 57 ? 'Drizzle' : c <= 67 ? 'Rain' : c <= 77 ? 'Snow' : c <= 82 ? 'Showers' : c <= 86 ? 'Snow showers' : 'Thunderstorm';
+const useF = /-(US|LR|MM|BS|BZ|KY|PW)$/i.test(navigator.language || '');
+const tfmt = iso => { const [h, m] = iso.split('T')[1].split(':').map(Number); const d = new Date(2000, 0, 1, h, m); return d.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }); };
+let wxPos = null;
+function getWx() {
+  if (!wxPos) return;
+  const u = 'https://api.open-meteo.com/v1/forecast?latitude=' + wxPos[0] + '&longitude=' + wxPos[1] + '&current=temperature_2m,weather_code&daily=sunrise,sunset&forecast_days=1&timezone=auto' + (useF ? '&temperature_unit=fahrenheit' : '');
+  fetch(u).then(r => r.json()).then(d => {
+    const t = Math.round(d.current.temperature_2m), c = d.current.weather_code;
+    $('sun').innerHTML = ICON.up + '<span></span>' + ICON.down + '<span></span>';
+    const sp = $('sun').querySelectorAll('span');
+    sp[0].textContent = tfmt(d.daily.sunrise[0]); sp[1].textContent = tfmt(d.daily.sunset[0]);
+    $('wx').innerHTML = ICON.cloud + '<span></span>';
+    $('wx').querySelector('span').textContent = t + '°' + (useF ? 'F' : 'C') + ' · ' + WX(c);
+    requestAnimationFrame(layout);
+  }).catch(() => { $('wx').textContent = 'Weather unavailable'; });
+}
+function locate() {
+  if (!navigator.geolocation) { $('wx').textContent = 'Location not available'; return; }
+  $('wx').textContent = 'Finding your sky…';
+  navigator.geolocation.getCurrentPosition(p => {
+    wxPos = [p.coords.latitude.toFixed(2), p.coords.longitude.toFixed(2)];
+    try { localStorage.setItem(LOCKEY, 'on'); } catch (e) {}
+    getWx();
+  }, () => { $('wx').textContent = 'Location is off, so no local weather'; try { localStorage.removeItem(LOCKEY); } catch (e) {} }, { maximumAge: 36e5, timeout: 15000 });
+}
+$('wxBtn').addEventListener('click', locate);
+try { if (localStorage.getItem(LOCKEY) === 'on') locate(); } catch (e) {}
+setInterval(getWx, 18e5);
+
 /* animation loop */
 const meter = [...$('meter').children];
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const alt = document.querySelector('#stage img.alt');
 let last = 0;
+const LD = {};
 function frame(ts) {
   requestAnimationFrame(frame);
   if (eink) return;
@@ -346,11 +395,14 @@ function frame(ts) {
   let cycle = 0;
   if (alt && CFG.cycle) { const s = Math.sin(t * 2 * Math.PI / CFG.cycle); cycle = Math.min(1, Math.max(0, s * 1.6 + .5)); alt.style.opacity = cycle.toFixed(3); }
   for (const g of glows) {
-    let o = g.base * (1 - g.amp + g.amp * 2 * n1(t * g.sp + g.seed));
+    const lamp = g.grp.startsWith('lamp');
+    if (lamp && !LD[g.grp]) LD[g.grp] = { until: 0, seed: g.seed };
+    let o = g.base * (1 - g.amp + g.amp * 2 * n1(t * g.sp + (lamp ? LD[g.grp].seed : g.seed)));
+    if (lamp) { const L = LD[g.grp]; if (L.f !== ts) { L.f = ts; if (ts > L.until && Math.random() < (+g.el.dataset.drop || 0)) L.until = ts + 60 + Math.random() * 180; } if (ts < L.until) o *= .25; }
     if (g.grp === 'lamps') o *= (1 - cycle);
     if (g.grp === 'door') o *= cycle;
     if (g.grp === 'organ') o *= playing ? (.55 + .45 * Math.abs(Math.sin(t * 3.1)) * n1(t * 4)) : .15;
-    if (Math.random() < (+g.el.dataset.drop || 0)) o *= .35;
+    if (!lamp && Math.random() < (+g.el.dataset.drop || 0)) o *= .35;
     g.el.style.opacity = Math.max(0, o).toFixed(3);
   }
   if (!reduce) drawFog(t);
