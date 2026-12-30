@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The Night Arcade</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Josefin+Sans:wght@400;600&family=Nunito:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%}
+body{background:#060606;color:var(--ink);font-family:var(--body);overflow:hidden;-webkit-tap-highlight-color:transparent}
+body.lay-stack{overflow-y:auto}
+button{font:inherit;color:inherit;cursor:pointer}
+#bg{position:fixed;inset:-40px;background:center/cover no-repeat url(blur.jpg);filter:brightness(.45) saturate(.8);z-index:0}
+#scene{position:fixed;inset:0;overflow:hidden;z-index:1}
+#stage{position:absolute;left:0;top:0}
+#stage img{position:absolute;inset:0;width:100%;height:100%;display:block;user-select:none;-webkit-user-drag:none}
+#fog{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.glow{position:absolute;border-radius:50%;transform:translate(-50%,-50%);mix-blend-mode:screen;pointer-events:none;will-change:opacity}
+.beam{position:absolute;pointer-events:none;mix-blend-mode:screen;transform-origin:50% 0;will-change:opacity}
+#vig{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 45%,transparent 55%,rgba(0,0,0,.55) 100%)}
+
+/* layouts */
+body.lay-stack #scene{position:relative;inset:auto;width:100%}
+body.lay-strip #scene{bottom:auto}
+body.lay-side #scene{right:auto;box-shadow:0 0 90px 20px rgba(0,0,0,.85)}
+#console{position:fixed;z-index:3;font-size:calc(var(--k,1) * 16px)}
+body.lay-stack #app{position:relative;z-index:1;display:flex;flex-direction:column;min-height:100%}
+body.lay-stack #console{position:relative;margin:auto;width:min(100%,40em);padding:1em 0 1.4em}
+body.lay-strip .panel{display:grid;grid-template-columns:minmax(11em,auto) minmax(0,1fr) auto;column-gap:1.4em;align-items:center;padding-top:.9em;padding-bottom:.7em}
+body.lay-strip .head{grid-column:1;grid-row:1;flex-direction:column;align-items:flex-start;gap:.45em}
+body.lay-strip .np{grid-column:2;grid-row:1;margin:0}
+body.lay-strip .row{grid-column:3;grid-row:1}
+body.lay-strip .vol{flex:none;width:9em}
+body.lay-strip .stations{grid-column:1/3;grid-row:2;margin-top:.55em}
+body.lay-strip .foot{grid-column:3;grid-row:2;flex-direction:column;align-items:flex-end;gap:0;margin-top:.55em}
+.head{flex-wrap:wrap}
+/* console shared */
+.panel{position:relative;padding:1.1em 1.3em 1em}
+.head{display:flex;align-items:baseline;justify-content:space-between;gap:1em}
+.name{font-family:var(--display);font-size:1.7em;line-height:1.05;margin:0;letter-spacing:.02em}
+.sub{font-size:.85em;opacity:.75;margin:.15em 0 0}
+.clock{display:flex;align-items:center;gap:.55em;font-family:var(--display);font-size:.95em;white-space:nowrap}
+.clock svg{width:1.9em;height:1.9em;flex:none}
+.np{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:.4em 1em;margin:.85em 0 .8em;padding:.65em .85em}
+.np .st{font-size:.8em;letter-spacing:.04em;opacity:.8;display:flex;align-items:center;gap:.5em}
+.np .tt{font-family:var(--display);font-size:1.25em;line-height:1.15;grid-column:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.np .ar{font-size:.95em;opacity:.85;grid-column:1;font-style:italic}
+.lamp{width:.6em;height:.6em;border-radius:50%;background:#3a3a3a;box-shadow:inset 0 0 2px #000;flex:none}
+.on .lamp{background:var(--accent);box-shadow:0 0 .6em var(--accent)}
+.meter{grid-row:1/4;grid-column:2;display:flex;align-items:flex-end;gap:.18em;height:2.6em}
+.meter i{display:block;width:.32em;height:15%;background:var(--accent);opacity:.75;border-radius:1px;transition:height .12s}
+.row{display:flex;align-items:center;gap:.9em}
+.ctl{width:2.9em;height:2.9em;border-radius:50%;display:grid;place-items:center;border:0;flex:none}
+.ctl svg{width:1.15em;height:1.15em}
+.ctl.big{width:3.7em;height:3.7em}
+.ctl.big svg{width:1.45em;height:1.45em}
+.vol{display:flex;align-items:center;gap:.6em;flex:1;margin-left:.4em}
+.vol span{font-size:.8em;opacity:.75}
+input[type=range]{-webkit-appearance:none;appearance:none;flex:1;height:2.75em;background:transparent;margin:0}
+input[type=range]::-webkit-slider-runnable-track{height:.35em;border-radius:1em;background:var(--track)}
+input[type=range]::-moz-range-track{height:.35em;border-radius:1em;background:var(--track)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:1.35em;height:1.35em;border-radius:50%;margin-top:-.5em;background:var(--knob);border:2px solid var(--accent)}
+input[type=range]::-moz-range-thumb{width:1.2em;height:1.2em;border-radius:50%;background:var(--knob);border:2px solid var(--accent)}
+.stations{display:flex;gap:.45em;overflow-x:auto;margin-top:.8em;padding-bottom:.2em;scrollbar-width:none}
+.stations::-webkit-scrollbar{display:none}
+.stations button{flex:none;min-height:2.75em;padding:.35em .9em;font-size:.85em;border-radius:var(--chipr,.3em);background:transparent;border:1px solid var(--line)}
+.stations button[aria-pressed=true]{background:var(--accent);color:var(--onaccent);border-color:var(--accent)}
+.foot{display:flex;justify-content:space-between;font-size:.72em;opacity:.6;margin-top:.7em;gap:1em}
+button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+/* optics */
+#optics{position:fixed;top:14px;right:14px;z-index:5;font-size:15px}
+#optics>button{min-height:44px;padding:0 1em;border-radius:22px;border:1px solid var(--line);background:var(--optbg);color:var(--ink);font-family:var(--display);letter-spacing:.05em;display:flex;align-items:center;gap:.5em}
+#optics ul{list-style:none;margin:.4em 0 0;padding:.35em;position:absolute;right:0;min-width:11em;background:var(--optbg);border:1px solid var(--line);border-radius:12px;display:none}
+#optics.open ul{display:block}
+#optics li button{width:100%;min-height:44px;text-align:left;padding:0 .9em;border:0;background:transparent;border-radius:8px;display:flex;justify-content:space-between;align-items:center}
+#optics li button[aria-checked=true]{background:var(--accent);color:var(--onaccent)}
+
+/* e-ink */
+body.v-eink{background:#fff;--ink:#000;--accent:#000;--onaccent:#fff;--line:#000;--track:#bbb;--knob:#fff;--optbg:#fff}
+body.v-eink #bg{display:none}
+body.v-eink #stage img{filter:grayscale(1) contrast(1.15) brightness(1.08)}
+body.v-eink #fog,body.v-eink .glow,body.v-eink .beam,body.v-eink #vig{display:none}
+body.v-eink #stage img.alt{opacity:0!important}
+body.v-eink .panel,body.v-eink .np{background:#fff!important;color:#000;border:2px solid #000!important;box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+body.v-eink .panel::before,body.v-eink .panel::after{display:none!important}
+body.v-eink .ctl{background:#fff!important;border:2px solid #000!important;color:#000!important;box-shadow:none!important}
+body.v-eink .meter i{transition:none}
+body.v-eink *{text-shadow:none!important}
+body.v-eink @media (prefers-reduced-motion:reduce){#fog,.beam{display:none}}
+
+body{--display:'Josefin Sans',system-ui,sans-serif;--body:'Nunito',system-ui,sans-serif;--ink:#f3ece2;--accent:#f2b773;--onaccent:#22160c;--line:rgba(243,236,226,.28);--track:rgba(243,236,226,.22);--knob:#1a1c26;--optbg:rgba(18,20,30,.86);--moonlit:#f6e6c8;--moondark:#1c1e2a}
+.tint{position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,#22305a 0%,#2c2440 70%,#3a2a2a 100%);mix-blend-mode:soft-light;opacity:.95}
+body.v-eink .tint{display:none}
+.panel{background:rgba(18,20,32,.72);border:1px solid rgba(243,236,226,.22);border-radius:16px;box-shadow:0 24px 70px rgba(0,0,0,.6);-webkit-backdrop-filter:blur(14px) saturate(1.2);backdrop-filter:blur(14px) saturate(1.2)}
+.name{font-weight:600;font-size:1.75em;letter-spacing:.04em}
+.np{background:rgba(255,255,255,.05);border-radius:12px}
+.np .tt{font-family:var(--body);font-weight:600}
+.ctl{background:rgba(255,255,255,.08);border:1px solid rgba(243,236,226,.25);color:#f3ece2}
+.ctl.big{background:var(--accent);color:var(--onaccent);border-color:var(--accent);box-shadow:0 0 22px rgba(242,183,115,.35)}
+.stations button{--chipr:2em}
+body.lay-side #bg{filter:brightness(.3) saturate(.6) hue-rotate(200deg)}
+body.lay-dock .panel{border-radius:18px 18px 0 0;border-bottom:0}
+
+</style>
+</head>
+<body>
+<div id="bg"></div>
+<div id="app">
+  <div id="scene"><div id="stage"><img src="arch.jpg" alt="Night view through a stone archway into a vaulted arcade with hanging lamps"><canvas id="fog"></canvas><div class="tint"></div><div class="glow" data-base="1" data-amp="0.08" data-sp="0.5" data-grp="" data-drop="0" style="left:47%;top:27%;width:36%;aspect-ratio:1;background:radial-gradient(closest-side,rgba(255,196,130,.20),transparent 70%);"></div><div class="glow" data-base="1" data-amp="0.1" data-sp="1.0" data-grp="" data-drop="0" style="left:46.5%;top:27.3%;width:14.28%;aspect-ratio:1;background:radial-gradient(closest-side,rgba(255,190,120,.34),transparent 70%);"></div><div class="glow" data-base="1" data-amp="0.1" data-sp="1.3" data-grp="" data-drop="0" style="left:46.3%;top:32%;width:10.88%;aspect-ratio:1;background:radial-gradient(closest-side,rgba(255,190,120,.34),transparent 70%);"></div><div class="glow" data-base="1" data-amp="0.1" data-sp="1.6" data-grp="" data-drop="0" style="left:45.8%;top:35%;width:8.84%;aspect-ratio:1;background:radial-gradient(closest-side,rgba(255,190,120,.34),transparent 70%);"></div><div class="glow" data-base="1" data-amp="0.1" data-sp="1.9" data-grp="" data-drop="0" style="left:48.5%;top:37.6%;width:6.8%;aspect-ratio:1;background:radial-gradient(closest-side,rgba(255,190,120,.34),transparent 70%);"></div><div class="glow" data-base="1" data-amp="0.1" data-sp="2.2" data-grp="" data-drop="0" style="left:50.3%;top:38.7%;width:5.44%;aspect-ratio:1;background:radial-gradient(closest-side,rgba(255,190,120,.34),transparent 70%);"></div><div class="glow" data-base="1" data-amp="0.1" data-sp="2.5" data-grp="" data-drop="0" style="left:51.9%;top:38.8%;width:5.1%;aspect-ratio:1;background:radial-gradient(closest-side,rgba(255,190,120,.34),transparent 70%);"></div><div class="glow" data-base="1" data-amp="0.12" data-sp="1.8" data-grp="" data-drop="0.003" style="left:46.5%;top:27.3%;width:4.2%;aspect-ratio:1;background:radial-gradient(closest-side,rgba(255,200,140,.95),transparent 62%);"></div><div class="glow" data-base="1" data-amp="0.12" data-sp="2.25" data-grp="" data-drop="0.003" style="left:46.3%;top:32%;width:3.2%;aspect-ratio:1;background:radial-gradient(closest-side,rgba(255,200,140,.95),transparent 62%);"></div><div class="glow" data-base="1" data-amp="0.12" data-sp="2.7" data-grp="" data-drop="0.012" style="left:45.8%;top:35%;width:2.6%;aspect-ratio:1;background:radial-gradient(closest-side,rgba(255,200,140,.95),transparent 62%);"></div><div class="glow" data-base="1" data-amp="0.12" data-sp="3.1500000000000004" data-grp="" data-drop="0.003" style="left:48.5%;top:37.6%;width:2%;aspect-ratio:1;background:radial-gradient(closest-side,rgba(255,200,140,.95),transparent 62%);"></div><div class="glow" data-base="1" data-amp="0.12" data-sp="3.6" data-grp="" data-drop="0.003" style="left:50.3%;top:38.7%;width:1.6%;aspect-ratio:1;background:radial-gradient(closest-side,rgba(255,200,140,.95),transparent 62%);"></div><div class="glow" data-base="1" data-amp="0.12" data-sp="4.05" data-grp="" data-drop="0.003" style="left:51.9%;top:38.8%;width:1.5%;aspect-ratio:1;background:radial-gradient(closest-side,rgba(255,200,140,.95),transparent 62%);"></div><div class="glow" data-base="1" data-amp="0.15" data-sp="0.4" data-grp="" data-drop="0" style="left:48%;top:70%;width:40%;height:18%;background:radial-gradient(closest-side,rgba(255,190,120,.10),transparent 70%);"></div><div id="vig"></div></div></div>
+  <section id="console" aria-label="Radio">
+    <div class="panel">
+      <div class="head">
+        <div><h1 class="name">The Night Arcade</h1><p class="sub">Lofi radio</p></div>
+        <div class="clock"><svg id="moon" viewBox="0 0 40 40" aria-hidden="true"></svg><div><div id="time">--:--</div><div id="phase" style="font-size:.72em;opacity:.75;font-family:var(--body)"></div></div></div>
+      </div>
+      <div class="np" id="np">
+        <div class="st"><span class="lamp"></span><span id="stname">Station</span></div>
+        <div class="tt" id="track">Track title</div>
+        <div class="ar" id="artist">Artist</div>
+        <div class="meter" id="meter"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+      </div>
+      <div class="row">
+        <button class="ctl" id="prev" aria-label="Previous station"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 5h2v14H6zM20 5v14L9 12z"/></svg></button>
+        <button class="ctl big" id="play" aria-label="Play"><svg viewBox="0 0 24 24" fill="currentColor" id="playIcon"><path d="M7 4v16l13-8z"/></svg></button>
+        <button class="ctl" id="next" aria-label="Next station"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M16 5h2v14h-2zM4 5v14l11-7z"/></svg></button>
+        <label class="vol"><span>Vol</span><input type="range" id="volume" min="0" max="100" value="70" aria-label="Volume"></label>
+      </div>
+      <div class="stations" id="stations"></div>
+      <div class="foot"><span>Stations belong to their broadcasters · Photo: Citizen of the World</span><span>&copy; 2026 Cosmopolite</span></div>
+    </div>
+  </section>
+</div>
+<div id="optics"><button id="optBtn" aria-haspopup="true" aria-expanded="false">Optics <span id="optCur"></span></button>
+  <ul role="menu" id="optList"></ul></div>
+<script>
+{
+const CFG = {"id": "lofi", "aspect": 0.75, "portrait": true, "focal": [0.47, 0.42], "sideK": 1.3, "sideW": 34, "dock": {"x": 0.5, "b": 0.04, "w": 40}, "fogColor": [200, 208, 228], "fog": [{"y": 0.6, "h": 0.4, "scale": 1.1, "speed": 0.9, "a": 0.5, "feather": 0.6}, {"y": 0.7, "h": 0.3, "scale": 0.7, "speed": -0.5, "a": 0.36, "fine": 1, "feather": 0.5}, {"y": 0.36, "h": 0.3, "scale": 1.3, "speed": 0.3, "a": 0.12, "feather": 0.5, "featherB": 0.5}], "particles": {"n": 90, "x0": 0, "x1": 1, "y0": 0, "y1": 1, "vy": 11, "vx": 1.2, "r": 0.7, "streak": 2.4, "color": "rgba(225,230,240,.55)"}, "stations": [["Code Radio", "Jazzy beats for coding", "Plano, Texas, US", "https://coderadio-admin-v2.freecodecamp.org/listen/coderadio/radio.mp3"], ["Hunter.FM Lo-Fi", "Lofi hip hop around the clock", "Brazil", "https://live.hunter.fm/lofi_normal"], ["Kalizo Lo-fi", "Relax and study beats", "France", "https://streams.dez.ovh/listen/chillofi/radio.mp3"], ["Isla Negra Slowbeat", "Slow beats and downtempo", "Chile", "https://radioislanegra.org/radio/8010/basic.aac"], ["ISEKOI Chill Zone", "Warm, steady chill electronica", "France", "https://public.isekoi-radio.com/listen/chill/radio.mp3"]], "audio": true};
+const $ = id => document.getElementById(id);
+const body = document.body;
+const stage = $('stage'), scene = $('scene'), con = $('console'), fogC = $('fog');
+const VIEWS = ['Mobile','Tablet','E-ink','Desktop'];
+const KEY = 'optics-' + CFG.id;
+let view = null;
+try { view = localStorage.getItem(KEY); } catch (e) {}
+if (!VIEWS.includes(view)) view = null;
+function autoView() { const w = innerWidth; return w < 700 ? 'Mobile' : w < 1300 ? 'Tablet' : 'Desktop'; }
+function curView() { return view || autoView(); }
+
+/* optics menu */
+const list = $('optList');
+list.innerHTML = VIEWS.map(v => `<li><button role="menuitemradio" data-v="${v}">${v}</button></li>`).join('');
+$('optBtn').addEventListener('click', e => { e.stopPropagation(); const o = $('optics').classList.toggle('open'); $('optBtn').setAttribute('aria-expanded', o); });
+list.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; view = b.dataset.v; try { localStorage.setItem(KEY, view); } catch (er) {} $('optics').classList.remove('open'); $('optBtn').setAttribute('aria-expanded', false); layout(); });
+document.addEventListener('click', e => { if (!$('optics').contains(e.target)) $('optics').classList.remove('open'); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') $('optics').classList.remove('open'); });
+
+/* layout */
+let SW = 1, SH = 1, eink = false;
+function layout() {
+  const v = curView(); eink = v === 'E-ink';
+  body.className = '';
+  body.classList.add('v-' + v.toLowerCase().replace('-', ''));
+  [...list.querySelectorAll('button')].forEach(b => b.setAttribute('aria-checked', b.dataset.v === v));
+  $('optCur').textContent = '· ' + v;
+  const W = innerWidth, H = innerHeight, land = W >= H * 1.05, A = CFG.aspect;
+  const k = { Mobile: .82, Tablet: .95, 'E-ink': 1, Desktop: 1 }[v];
+  let lay;
+  if (CFG.portrait) lay = land ? 'side' : 'dock';
+  else if (!land) lay = 'stack';
+  else lay = (v === 'Desktop' && W / H >= 1.65 && W >= 1100) ? 'float' : 'strip';
+  body.classList.add('lay-' + lay, land ? 'land' : 'port');
+  // console scale and box
+  let kk, cwid = '';
+  const cwSide = Math.min(H * A, W * .58), sideW = CFG.sideW || 40;
+  if (lay === 'float') kk = Math.min(k, (W - 32) / (CFG.dock.w * 16), H * .44 / 340);
+  else if (lay === 'strip') kk = Math.min(k, W / 900, H * .3 / 170);
+  else if (lay === 'side') kk = Math.min(k * (CFG.sideK || 1), (W - cwSide - 56) / (sideW * 16), H * .8 / 340);
+  else kk = Math.min(k, Math.max(.72, W / 500), H * .45 / 340);
+  kk = Math.max(.62, kk);
+  con.style.setProperty('--k', kk.toFixed(3));
+  con.style.left = con.style.right = con.style.top = con.style.bottom = con.style.width = con.style.transform = '';
+  scene.style.width = scene.style.height = scene.style.top = '';
+  let cw = W, ch = H;
+  if (lay === 'float') {
+    const w = Math.min(W - 32, CFG.dock.w * 16 * kk);
+    let x = W * CFG.dock.x - w / 2; x = Math.max(16, Math.min(W - 16 - w, x));
+    Object.assign(con.style, { left: x + 'px', width: w + 'px', bottom: Math.round(CFG.dock.b * H) + 'px' });
+  } else if (lay === 'strip') {
+    Object.assign(con.style, { left: '0', right: '0', bottom: '0' });
+    ch = Math.max(H * .45, H - con.getBoundingClientRect().height);
+    scene.style.height = ch + 'px';
+  } else if (lay === 'side') {
+    cw = cwSide; scene.style.width = cw + 'px';
+    const rest = W - cw;
+    Object.assign(con.style, { left: (cw + rest / 2) + 'px', top: '50%', transform: 'translate(-50%,-50%)', width: Math.min(rest - 40, sideW * 16 * kk) + 'px' });
+  } else if (lay === 'dock') {
+    Object.assign(con.style, { left: '0', right: '0', bottom: '0' });
+  } else { // stack
+    ch = Math.min(W / A, H * .62); scene.style.height = ch + 'px';
+  }
+  // cover with focal point
+  let sw, sh;
+  if (cw / ch > A) { sw = cw; sh = cw / A; } else { sh = ch; sw = ch * A; }
+  let left = cw / 2 - sw * CFG.focal[0], top = ch / 2 - sh * CFG.focal[1];
+  left = Math.min(0, Math.max(cw - sw, left)); top = Math.min(0, Math.max(ch - sh, top));
+  Object.assign(stage.style, { width: sw + 'px', height: sh + 'px', left: left + 'px', top: top + 'px' });
+  SW = sw; SH = sh;
+  const r = Math.min(1.25, devicePixelRatio || 1) * .5;
+  fogC.width = Math.max(2, Math.round(sw * r)); fogC.height = Math.max(2, Math.round(sh * r));
+  if (eink) drawStatic();
+}
+addEventListener('resize', layout);
+
+/* glows / overlays */
+const glows = [...document.querySelectorAll('.glow,.beam')].map((el, i) => ({ el, base: +el.dataset.base || 1, amp: +el.dataset.amp || .1, sp: +el.dataset.sp || 1, seed: i * 17.3 + 3, grp: el.dataset.grp || '' }));
+function n1(x) { const i = Math.floor(x), f = x - i, h = t => { const s = Math.sin(t * 127.1 + 311.7) * 43758.5453; return s - Math.floor(s); }; const u = f * f * (3 - 2 * f); return h(i) * (1 - u) + h(i + 1) * u; }
+
+/* fog texture: tileable fbm value noise */
+function makeNoise(w, h, cell, oct, seed) {
+  const c = document.createElement('canvas'); c.width = w; c.height = h;
+  const x = c.getContext('2d'), img = x.createImageData(w, h);
+  let s = seed; const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647;
+  const layers = [];
+  for (let o = 0; o < oct; o++) { const gx = Math.max(1, Math.round(w / (cell >> o))), gy = Math.max(1, Math.round(h / (cell >> o))); const g = new Float32Array(gx * gy).map(rnd); layers.push({ gx, gy, g }); }
+  const [cr, cg, cb] = CFG.fogColor;
+  for (let py = 0; py < h; py++) for (let px = 0; px < w; px++) {
+    let v = 0, amp = .5, tot = 0;
+    for (const L of layers) {
+      const fx = px / w * L.gx, fy = py / h * L.gy, ix = Math.floor(fx), iy = Math.floor(fy), tx = fx - ix, ty = fy - iy;
+      const ux = tx * tx * (3 - 2 * tx), uy = ty * ty * (3 - 2 * ty);
+      const a = L.g[(iy % L.gy) * L.gx + ix % L.gx], b = L.g[(iy % L.gy) * L.gx + (ix + 1) % L.gx], c2 = L.g[((iy + 1) % L.gy) * L.gx + ix % L.gx], d = L.g[((iy + 1) % L.gy) * L.gx + (ix + 1) % L.gx];
+      v += amp * (a * (1 - ux) * (1 - uy) + b * ux * (1 - uy) + c2 * (1 - ux) * uy + d * ux * uy); tot += amp; amp *= .5;
+    }
+    v /= tot; v = Math.max(0, (v - .38) / .62); v = v * v * (3 - 2 * v);
+    const k = (py * w + px) * 4; img.data[k] = cr; img.data[k + 1] = cg; img.data[k + 2] = cb; img.data[k + 3] = v * 255;
+  }
+  x.putImageData(img, 0, 0); return c;
+}
+const fogTex = makeNoise(256, 128, 64, 4, 1234567);
+const fogTex2 = makeNoise(256, 128, 32, 3, 7654321);
+const fx = fogC.getContext('2d');
+let parts = [];
+function initParts() { parts = Array.from({ length: CFG.particles ? CFG.particles.n : 0 }, () => newPart(true)); }
+function newPart(any) { const P = CFG.particles; return { x: P.x0 + Math.random() * (P.x1 - P.x0), y: any ? P.y0 + Math.random() * (P.y1 - P.y0) : (P.vy < 0 ? P.y1 : P.y0), vx: (Math.random() - .5) * P.vx, vy: P.vy * (.5 + Math.random()), r: .4 + Math.random() * P.r, a: .2 + Math.random() * .6, life: Math.random() * 6.28 }; }
+initParts();
+function drawFog(t) {
+  const w = fogC.width, h = fogC.height; fx.clearRect(0, 0, w, h);
+  for (const L of CFG.fog) {
+    const tex = L.fine ? fogTex2 : fogTex;
+    const tw = w * L.scale, th = tw / 2, y0 = h * L.y, hh = h * L.h;
+    const off = ((t * L.speed * w / 100) % tw + tw) % tw;
+    fx.save();
+    fx.beginPath(); fx.rect(0, y0, w, hh); fx.clip();
+    fx.globalAlpha = L.a * (0.85 + 0.15 * Math.sin(t * .2 + L.y * 9));
+    for (let yy = y0 - ((t * (L.rise || 0) * h / 100) % th + th) % th; yy < y0 + hh; yy += th)
+      for (let xx = -off; xx < w; xx += tw) fx.drawImage(tex, xx, yy, tw, th);
+    fx.restore();
+    // soften band edges
+    fx.save(); fx.globalCompositeOperation = 'destination-out';
+    const g1 = fx.createLinearGradient(0, y0, 0, y0 + hh * L.feather);
+    g1.addColorStop(0, 'rgba(0,0,0,1)'); g1.addColorStop(1, 'rgba(0,0,0,0)');
+    fx.fillStyle = g1; fx.fillRect(0, y0, w, hh * L.feather);
+    if (L.featherB) { const g2 = fx.createLinearGradient(0, y0 + hh * (1 - L.featherB), 0, y0 + hh); g2.addColorStop(0, 'rgba(0,0,0,0)'); g2.addColorStop(1, 'rgba(0,0,0,1)'); fx.fillStyle = g2; fx.fillRect(0, y0 + hh * (1 - L.featherB), w, hh * L.featherB); }
+    fx.restore();
+  }
+  if (CFG.particles) {
+    const P = CFG.particles; fx.save(); fx.fillStyle = P.color;
+    for (const p of parts) {
+      p.x += p.vx / 1000; p.y += p.vy / 1000; p.life += .03;
+      if (p.y < P.y0 || p.y > P.y1 || p.x < P.x0 - .02 || p.x > P.x1 + .02) Object.assign(p, newPart(false));
+      fx.globalAlpha = p.a * (.5 + .5 * Math.sin(p.life));
+      if (P.streak) { fx.fillRect(p.x * w, p.y * h, Math.max(1, p.r * w / 1000), P.streak * h / 100); }
+      else { fx.beginPath(); fx.arc(p.x * w, p.y * h, p.r * w / 1000, 0, 6.283); fx.fill(); }
+    }
+    fx.restore();
+  }
+}
+function drawStatic() { fx.clearRect(0, 0, fogC.width, fogC.height); }
+
+/* radio state */
+const ST = CFG.stations, AUDIO = !!CFG.audio;
+let si = 0, playing = false, status = '';
+const au = AUDIO ? new Audio() : null;
+if (au) { au.preload = 'none'; au.volume = .7; }
+$('stations').innerHTML = ST.map((s, i) => `<button data-i="${i}" aria-pressed="false">${s[0]}</button>`).join('');
+function paint() {
+  const s = ST[si];
+  $('stname').textContent = s[0] + (status ? ' · ' + status : (playing ? ' · on air' : ''));
+  $('track').textContent = s[1]; $('artist').textContent = s[2];
+  $('np').classList.toggle('on', playing);
+  $('play').setAttribute('aria-label', playing ? 'Pause' : 'Play');
+  $('playIcon').innerHTML = playing ? '<path d="M6 4h4v16H6zM14 4h4v16h-4z"/>' : '<path d="M7 4v16l13-8z"/>';
+  [...$('stations').children].forEach((b, j) => b.setAttribute('aria-pressed', j === si));
+}
+let want = false;
+function start() {
+  if (!au) { playing = true; paint(); return; }
+  want = true; status = 'tuning'; paint();
+  au.src = ST[si][3];
+  const p = au.play();
+  if (p && p.catch) p.catch(() => { if (want) { status = "station not answering"; playing = false; want = false; paint(); } });
+}
+function stop() { want = false; playing = false; status = ''; if (au) { au.pause(); au.removeAttribute('src'); au.load(); } paint(); }
+if (au) {
+  au.addEventListener('playing', () => { if (want) { playing = true; status = ''; paint(); } });
+  au.addEventListener('waiting', () => { if (want) { status = 'tuning'; paint(); } });
+  au.addEventListener('error', () => { if (want) { want = false; playing = false; status = "station not answering"; paint(); } });
+}
+function setStation(i) { si = (i + ST.length) % ST.length; const was = want || playing; status = ''; if (was) { playing = false; start(); } else paint(); }
+$('stations').addEventListener('click', e => { const b = e.target.closest('button'); if (b) setStation(+b.dataset.i); });
+$('prev').onclick = () => setStation(si - 1);
+$('next').onclick = () => setStation(si + 1);
+$('play').onclick = () => (want || playing) ? stop() : start();
+$('volume').addEventListener('input', e => { if (au) au.volume = e.target.value / 100; });
+paint();
+
+/* clock + moon */
+function moon() {
+  const now = new Date(), syn = 29.530588853, ref = Date.UTC(2000, 0, 6, 18, 14);
+  let p = ((now - ref) / 864e5 / syn) % 1; if (p < 0) p += 1;
+  const names = ['New moon', 'Waxing crescent', 'First quarter', 'Waxing gibbous', 'Full moon', 'Waning gibbous', 'Last quarter', 'Waning crescent'];
+  const name = names[Math.floor((p * 8 + .5)) % 8];
+  const c = 20, r = 16, cs = Math.cos(2 * Math.PI * p), rx = Math.abs(cs) * r;
+  let d;
+  if (p < .5) d = `M${c} ${c - r}A${r} ${r} 0 0 1 ${c} ${c + r}A${rx} ${r} 0 0 ${cs > 0 ? 0 : 1} ${c} ${c - r}Z`;
+  else d = `M${c} ${c - r}A${r} ${r} 0 0 0 ${c} ${c + r}A${rx} ${r} 0 0 ${cs < 0 ? 0 : 1} ${c} ${c - r}Z`;
+  $('moon').innerHTML = `<circle cx="20" cy="20" r="${r}" fill="var(--moondark)" stroke="var(--line)" stroke-width="1"/><path d="${d}" fill="var(--moonlit)"/>`;
+  $('phase').textContent = name;
+  $('time').textContent = now.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+}
+moon(); setInterval(moon, 30000);
+
+/* animation loop */
+const meter = [...$('meter').children];
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const alt = document.querySelector('#stage img.alt');
+let last = 0;
+function frame(ts) {
+  requestAnimationFrame(frame);
+  if (eink) return;
+  if (ts - last < 33) return; last = ts;
+  const t = ts / 1000;
+  let cycle = 0;
+  if (alt && CFG.cycle) { const s = Math.sin(t * 2 * Math.PI / CFG.cycle); cycle = Math.min(1, Math.max(0, s * 1.6 + .5)); alt.style.opacity = cycle.toFixed(3); }
+  for (const g of glows) {
+    let o = g.base * (1 - g.amp + g.amp * 2 * n1(t * g.sp + g.seed));
+    if (g.grp === 'lamps') o *= (1 - cycle);
+    if (g.grp === 'door') o *= cycle;
+    if (g.grp === 'organ') o *= playing ? (.55 + .45 * Math.abs(Math.sin(t * 3.1)) * n1(t * 4)) : .15;
+    if (Math.random() < (+g.el.dataset.drop || 0)) o *= .35;
+    g.el.style.opacity = Math.max(0, o).toFixed(3);
+  }
+  if (!reduce) drawFog(t);
+  meter.forEach((m, i) => m.style.height = playing ? (20 + 80 * n1(t * 6 + i * 3.7)) + '%' : '12%');
+}
+layout();
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(layout);
+requestAnimationFrame(frame);
+}
+</script>
+</body>
+</html>
