@@ -127,6 +127,15 @@ body.v-eink .stations button{box-shadow:none}
 body.v-eink #viz{display:none}
 #viz.soft{-webkit-mask-image:radial-gradient(closest-side,#000 35%,transparent);mask-image:radial-gradient(closest-side,#000 35%,transparent);-webkit-mask-size:100% 100%;mask-size:100% 100%}
 body.big .stations{flex-wrap:nowrap}
+.np .ar{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mqi{display:inline-block}
+.mq{text-overflow:clip!important}
+.mq .mqi{animation:mq var(--mqd,8s) ease-in-out infinite alternate}
+@keyframes mq{0%,18%{transform:translateX(0)}82%,100%{transform:translateX(var(--mqx,0))}}
+body.v-eink .np .tt,body.v-eink .np .ar,body.v-eink .song,body.v-eink .art{white-space:normal;overflow:visible;text-overflow:clip}
+body.v-eink .mq .mqi{animation:none}
+body.big .np{grid-template-columns:max-content minmax(0,1fr)}
+body.big .npl,body.big .song,body.big .art{max-width:none;min-width:0}
 body.big .stations button{flex:1 1 auto;padding-inline:.75em}
 .alm span{display:inline-flex;align-items:center;gap:.4em}
 .alm svg{width:1.15em;height:1.15em;flex:none;color:var(--accent)}
@@ -155,7 +164,7 @@ body.big .stations button{flex:1 1 auto;padding-inline:.75em}
         <button class="ctl" id="prev" aria-label="Previous station"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 5h2v14H6zM20 5v14L9 12z"/></svg></button>
         <button class="ctl big" id="play" aria-label="Play"><svg viewBox="0 0 24 24" fill="currentColor" id="playIcon"><path d="M7 4v16l13-8z"/></svg></button>
         <button class="ctl" id="next" aria-label="Next station"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M16 5h2v14h-2zM4 5v14l11-7z"/></svg></button>
-        <label class="vol"><span>Vol</span><input type="range" id="volume" min="0" max="100" value="70" aria-label="Volume"></label>
+        <label class="vol"><span>Vol</span><input type="range" id="volume" min="0" max="100" value="8" aria-label="Volume"></label>
       </div>
       <div class="stations" id="stations"></div>
       <div class="foot"><span>Stations belong to their broadcasters · Photo: Citizen of the World</span><span>&copy; 2026 Cosmopolite</span></div>
@@ -166,7 +175,7 @@ body.big .stations button{flex:1 1 auto;padding-inline:.75em}
   <ul role="menu" id="optList"></ul></div>
 <script>
 {
-const CFG = {"id": "lofi", "aspect": 0.75, "portrait": true, "focal": [0.47, 0.42], "sideK": 1.3, "sideW": 34, "dock": {"x": 0.5, "b": 0.04, "w": 40}, "fogColor": [200, 208, 228], "fog": [{"y": 0.6, "h": 0.4, "scale": 1.1, "speed": 0.9, "a": 0.5, "feather": 0.6}, {"y": 0.7, "h": 0.3, "scale": 0.7, "speed": -0.5, "a": 0.36, "fine": 1, "feather": 0.5}, {"y": 0.36, "h": 0.3, "scale": 1.3, "speed": 0.3, "a": 0.12, "feather": 0.5, "featherB": 0.5}], "particles": {"n": 90, "x0": 0, "x1": 1, "y0": 0, "y1": 1, "vy": 11, "vx": 1.2, "r": 0.7, "streak": 2.4, "color": "rgba(225,230,240,.55)"}, "stations": [["Code Radio", "Jazzy beats for coding", "Plano, Texas, US", "https://coderadio-admin-v2.freecodecamp.org/listen/coderadio/radio.mp3", "https://coderadio-admin-v2.freecodecamp.org/api/nowplaying/coderadio"], ["Hunter.FM Lo-Fi", "Lofi hip hop around the clock", "Brazil", "https://live.hunter.fm/lofi_normal", ""], ["Kalizo Lo-fi", "Relax and study beats", "France", "https://streams.dez.ovh/listen/chillofi/radio.mp3", "https://azc.rdstream-5677.dez.ovh/api/nowplaying_static/chillofi.json"], ["Isla Negra Slowbeat", "Slow beats and downtempo", "Chile", "https://radioislanegra.org/radio/8010/basic.aac", "https://radioislanegra.org/api/nowplaying/slow"], ["ISEKOI Chill Zone", "Warm, steady chill electronica", "France", "https://public.isekoi-radio.com/listen/chill/radio.mp3", "https://public.isekoi-radio.com/api/nowplaying/chill"]], "audio": true, "hues": [[32, 175], [285, 330], [18, 265], [195, 150], [262, 188]]};
+const CFG = {"id": "lofi", "aspect": 0.75, "portrait": true, "focal": [0.47, 0.42], "sideK": 1.3, "sideW": 34, "dock": {"x": 0.5, "b": 0.04, "w": 40}, "fogColor": [200, 208, 228], "fog": [{"y": 0.6, "h": 0.4, "scale": 1.1, "speed": 0.9, "a": 0.5, "feather": 0.6}, {"y": 0.7, "h": 0.3, "scale": 0.7, "speed": -0.5, "a": 0.36, "fine": 1, "feather": 0.5}, {"y": 0.36, "h": 0.3, "scale": 1.3, "speed": 0.3, "a": 0.12, "feather": 0.5, "featherB": 0.5}], "particles": {"n": 90, "x0": 0, "x1": 1, "y0": 0, "y1": 1, "vy": 11, "vx": 1.2, "r": 0.7, "streak": 2.4, "color": "rgba(225,230,240,.55)"}, "stations": [["Code Radio", "Jazzy beats for coding", "Plano, Texas, US", "https://coderadio-admin-v2.freecodecamp.org/listen/coderadio/radio.mp3", "https://coderadio-admin-v2.freecodecamp.org/api/nowplaying/coderadio"], ["Hunter.FM Lo-Fi", "Lofi hip hop around the clock", "Brazil", "https://live.hunter.fm/lofi_normal", ""], ["Kalizo Lo-fi", "Relax and study beats", "France", "https://streams.dez.ovh/listen/chillofi/radio.mp3", "https://azc.rdstream-5677.dez.ovh/api/nowplaying_static/chillofi.json"], ["The Kyoto Connection", "Calm ambient and new age", "Argentina", "https://server.laradio.online:59009/live", ""], ["ISEKOI Chill Zone", "Warm, steady chill electronica", "France", "https://public.isekoi-radio.com/listen/chill/radio.mp3", "https://public.isekoi-radio.com/api/nowplaying/chill"]], "audio": true, "hues": [[32, 175], [285, 330], [18, 265], [340, 205], [262, 188]]};
 const $ = id => document.getElementById(id);
 const body = document.body;
 const stage = $('stage'), scene = $('scene'), con = $('console'), fogC = $('fog');
@@ -189,6 +198,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape') $('optics').
 /* layout */
 let SW = 1, SH = 1, eink = false;
 function layout() {
+  requestAnimationFrame(fitMq);
   const v = curView(); eink = v === 'E-ink';
   body.className = '';
   body.classList.add('v-' + v.toLowerCase().replace('-', ''));
@@ -204,7 +214,7 @@ function layout() {
   // console scale and box
   let kk, cwid = '';
   const big = v === 'Desktop' && W >= 1300;
-  const cwSide = big ? W * .5 : Math.min(H * A, W * .58), sideW = big ? 44 : (CFG.sideW || 40);
+  const wide6 = big && CFG.stations.length > 5, cwSide = big ? W * (wide6 ? .44 : .5) : Math.min(H * A, W * .58), sideW = big ? (wide6 ? 56 : 44) : (CFG.sideW || 40);
   if (big) body.classList.add('big');
   { const hd = document.querySelector('.head'), ck = document.querySelector('.clock'), al = document.getElementById('alm'), vzE = document.getElementById('viz');
     if (big) { if (ck.parentNode !== al) al.appendChild(ck); if (vzE.parentNode !== hd) hd.appendChild(vzE); }
@@ -247,6 +257,7 @@ function layout() {
   if (eink) drawStatic();
 }
 addEventListener('resize', layout);
+if (document.fonts) document.fonts.ready.then(() => requestAnimationFrame(fitMq));
 
 /* glows / overlays */
 const glows = [...document.querySelectorAll('.glow,.beam')].map((el, i) => ({ el, base: +el.dataset.base || 1, amp: +el.dataset.amp || .1, sp: +el.dataset.sp || 1, seed: i * 17.3 + 3, grp: el.dataset.grp || '' }));
@@ -319,7 +330,7 @@ const ST = CFG.stations, AUDIO = !!CFG.audio;
 let si = 0, playing = false, status = '';
 const auPlain = AUDIO ? new Audio() : null, auCors = AUDIO ? new Audio() : null;
 if (auCors) { auCors.crossOrigin = 'anonymous'; }
-[auPlain, auCors].forEach(a => { if (a) { a.preload = 'none'; a.volume = .7; } });
+[auPlain, auCors].forEach(a => { if (a) { a.preload = 'none'; a.volume = .08; } });
 let au = auPlain, actx = null, analyser = null, freq = null, liveEQ = false;
 const corsOK = {};
 function checkCors(url) {
@@ -346,7 +357,7 @@ $('stations').innerHTML = ST.map((s, i) => `<button data-i="${i}" aria-pressed="
 function paint() {
   const s = ST[si];
   $('stname').textContent = s[0] + (status ? ' · ' + status : (playing ? ' · on air' : ''));
-  $('track').textContent = s[1]; $('artist').textContent = s[2];
+  $('track').textContent = s[1]; $('artist').textContent = s[2]; requestAnimationFrame(fitMq);
   $('np').classList.toggle('on', playing);
   $('play').setAttribute('aria-label', playing ? 'Pause' : 'Play');
   $('playIcon').innerHTML = playing ? '<path d="M6 4h4v16H6zM14 4h4v16h-4z"/>' : '<path d="M7 4v16l13-8z"/>';
@@ -376,7 +387,22 @@ function stop() { clearMeta(); want = false; playing = false; status = ''; [auPl
     want = false; playing = false; status = "station not answering"; paint(); });
 });
 let metaT = 0, metaFor = -1;
-function clearMeta() { $('np').classList.remove('meta'); $('song').textContent = ''; $('artistNow').textContent = ''; }
+/* text too long for its line glides slowly to show the rest; still when it fits; never in e-ink */
+const MQ = ['track', 'artist', 'song', 'artistNow'];
+function fitMq() {
+  const still = document.body.classList.contains('v-eink') || matchMedia('(prefers-reduced-motion: reduce)').matches;
+  MQ.forEach(id => {
+    const el = $(id); if (!el) return;
+    try {
+      let sp = el.querySelector('.mqi');
+      if (!sp) { const t = el.textContent; el.textContent = ''; sp = document.createElement('span'); sp.className = 'mqi'; sp.textContent = t; el.appendChild(sp); }
+      el.classList.remove('mq');
+      const over = sp.offsetWidth - el.clientWidth;
+      if (!still && over > 2) { el.style.setProperty('--mqx', -(over + 6) + 'px'); el.style.setProperty('--mqd', (4 + over / 22).toFixed(1) + 's'); el.classList.add('mq'); }
+    } catch (e) {}
+  });
+}
+function clearMeta() { $('np').classList.remove('meta'); $('song').textContent = ''; $('artistNow').textContent = ''; requestAnimationFrame(fitMq); }
 function getMeta() {
   const i = si, u = ST[i][4];
   if (!u || !playing) return;
@@ -384,7 +410,7 @@ function getMeta() {
     if (i !== si || !playing) return;
     const sg = d && d.now_playing && d.now_playing.song;
     if (!sg || !(sg.title || sg.text)) { clearMeta(); return; }
-    $('song').textContent = sg.title || sg.text; $('artistNow').textContent = sg.artist || '';
+    $('song').textContent = sg.title || sg.text; $('artistNow').textContent = sg.artist || ''; requestAnimationFrame(fitMq);
     $('np').classList.add('meta');
   }).catch(clearMeta);
 }
