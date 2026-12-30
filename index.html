@@ -113,6 +113,8 @@ body.lay-dock .panel{border-radius:18px 18px 0 0;border-bottom:0}
 
 .alm{display:flex;flex-wrap:wrap;align-items:center;gap:.3em 1.1em;margin-top:.7em;font-size:.88em}
 .alm:empty,#sun:empty{display:none}
+body.big .stations{flex-wrap:nowrap}
+body.big .stations button{flex:1 1 auto;padding-inline:.75em}
 .alm span{display:inline-flex;align-items:center;gap:.4em}
 .alm svg{width:1.15em;height:1.15em;flex:none;color:var(--accent)}
 #wxBtn{min-height:2.4em;padding:.2em .9em;border-radius:2em;border:1px dashed var(--line);background:transparent;font-size:.95em}
@@ -189,7 +191,8 @@ function layout() {
   // console scale and box
   let kk, cwid = '';
   const big = v === 'Desktop' && W >= 1300;
-  const cwSide = big ? Math.min(W * .55, Math.max(H * A, W * .55)) : Math.min(H * A, W * .58), sideW = CFG.sideW || 40;
+  const cwSide = big ? W * .5 : Math.min(H * A, W * .58), sideW = big ? 44 : (CFG.sideW || 40);
+  if (big) body.classList.add('big');
   if (lay === 'float') kk = Math.min(k, (W - 32) / (CFG.dock.w * 16), H * .44 / 340);
   else if (lay === 'strip') kk = Math.min(k, W / 900, H * .3 / 170);
   else if (lay === 'side') kk = Math.min(k * (big ? 1.6 : (CFG.sideK || 1)), (W - cwSide - 56) / (sideW * 16), H * .75 / 400);
