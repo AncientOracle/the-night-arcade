@@ -113,6 +113,9 @@ body.lay-dock .panel{border-radius:18px 18px 0 0;border-bottom:0}
 
 .alm{display:flex;flex-wrap:wrap;align-items:center;gap:.3em 1.1em;margin-top:.7em;font-size:.88em}
 .alm:empty,#sun:empty{display:none}
+#viz{display:none}
+body.big #viz{display:block;flex:1 1 10em;min-width:8em;height:2.6em;margin-left:auto}
+body.v-eink #viz{display:none}
 body.big .stations{flex-wrap:nowrap}
 body.big .stations button{flex:1 1 auto;padding-inline:.75em}
 .alm span{display:inline-flex;align-items:center;gap:.4em}
@@ -131,7 +134,7 @@ body.big .stations button{flex:1 1 auto;padding-inline:.75em}
         <div><h1 class="name">The Night Arcade</h1><p class="sub">Lofi radio</p></div>
         <div class="clock"><svg id="moon" viewBox="0 0 40 40" aria-hidden="true"></svg><div><div id="time">--:--</div><div id="phase" style="font-size:.72em;opacity:.75;font-family:var(--body)"></div></div></div>
       </div>
-      <div class="alm" id="alm"><span id="sun"></span><span id="wx"><button id="wxBtn" type="button">Show sunrise, sunset and weather here</button></span></div>
+      <div class="alm" id="alm"><span id="sun"></span><span id="wx"><button id="wxBtn" type="button">Show sunrise, sunset and weather here</button></span><canvas id="viz" aria-hidden="true"></canvas></div>
       <div class="np" id="np">
         <div class="st"><span class="lamp"></span><span id="stname">Station</span></div>
         <div class="tt" id="track">Track title</div>
@@ -396,6 +399,31 @@ $('wxBtn').addEventListener('click', locate);
 try { if (localStorage.getItem(LOCKEY) === 'on') locate(); } catch (e) {}
 setInterval(getWx, 18e5);
 
+/* light visualizer (simulated, cross-origin streams can't be measured) */
+const vz = $('viz'), vx = vz.getContext('2d');
+let vLev = [];
+function drawViz(t) {
+  const r = Math.min(2, devicePixelRatio || 1), w = vz.clientWidth, h = vz.clientHeight;
+  if (!w || !h) return;
+  if (vz.width !== Math.round(w * r)) { vz.width = Math.round(w * r); vz.height = Math.round(h * r); }
+  const n = Math.max(12, Math.round(w / 11));
+  if (vLev.length !== n) vLev = Array(n).fill(.05);
+  vx.setTransform(r, 0, 0, r, 0, 0); vx.clearRect(0, 0, w, h);
+  const bw = w / n, mid = h / 2;
+  for (let i = 0; i < n; i++) {
+    const beat = .55 + .45 * Math.abs(Math.sin(t * 2.1 + i * .05));
+    const target = playing ? (.12 + .88 * n1(t * 3.2 + i * .45) * beat * (1 - Math.abs(i / (n - 1) - .5) * .7)) : .05 + .03 * Math.sin(t * .8 + i * .4);
+    vLev[i] += (target - vLev[i]) * (playing ? .35 : .08);
+    const hh = Math.max(1.5, vLev[i] * h * .9), x = i * bw + bw * .2, f = i / (n - 1);
+    const g = vx.createLinearGradient(0, mid - hh / 2, 0, mid + hh / 2);
+    const amber = 'rgba(242,183,115,', blue = 'rgba(120,150,235,';
+    const c = f < .5 ? amber : blue;
+    g.addColorStop(0, c + '0)'); g.addColorStop(.5, c + (playing ? '.95)' : '.45)')); g.addColorStop(1, c + '0)');
+    vx.shadowColor = f < .5 ? 'rgba(242,183,115,.8)' : 'rgba(120,150,235,.8)'; vx.shadowBlur = playing ? 8 : 3;
+    vx.fillStyle = g; vx.fillRect(x, mid - hh / 2, bw * .6, hh);
+  }
+}
+
 /* animation loop */
 const meter = [...$('meter').children];
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -421,6 +449,7 @@ function frame(ts) {
     g.el.style.opacity = Math.max(0, o).toFixed(3);
   }
   if (!reduce) drawFog(t);
+  if (body.classList.contains('big')) drawViz(t);
   meter.forEach((m, i) => m.style.height = playing ? (20 + 80 * n1(t * 6 + i * 3.7)) + '%' : '12%');
 }
 layout();
