@@ -353,20 +353,32 @@ const LOCKEY = 'arcade-wx';
 const ICON = { up: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 18h16M7 14a5 5 0 0 1 10 0M12 3v5M9.5 5.5 12 3l2.5 2.5"/></svg>', down: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 18h16M7 14a5 5 0 0 1 10 0M12 3v5M9.5 5.5 12 8l2.5-2.5"/></svg>', cloud: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 18h10a4 4 0 0 0 0-8 6 6 0 0 0-11.6 1.6A3.3 3.3 0 0 0 7 18z"/></svg>' };
 const WX = c => c === 0 ? 'Clear' : c <= 2 ? 'Partly cloudy' : c === 3 ? 'Cloudy' : c <= 48 ? 'Fog' : c <= 57 ? 'Drizzle' : c <= 67 ? 'Rain' : c <= 77 ? 'Snow' : c <= 82 ? 'Showers' : c <= 86 ? 'Snow showers' : 'Thunderstorm';
 const useF = /-(US|LR|MM|BS|BZ|KY|PW)$/i.test(navigator.language || '');
-const tfmt = iso => { const [h, m] = iso.split('T')[1].split(':').map(Number); const d = new Date(2000, 0, 1, h, m); return d.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }); };
 let wxPos = null;
+function sunTimes(lat, lng) {
+  const R = Math.PI / 180, J2000 = 2451545, d = Date.now() / 864e5 - .5 + 2440588 - J2000;
+  const lw = -lng * R, phi = lat * R, n = Math.round(d - .0009 - lw / (2 * Math.PI));
+  const ds = .0009 + lw / (2 * Math.PI) + n;
+  const M = R * (357.5291 + .98560028 * ds);
+  const L = M + R * (1.9148 * Math.sin(M) + .02 * Math.sin(2 * M) + .0003 * Math.sin(3 * M)) + R * 102.9372 + Math.PI;
+  const dec = Math.asin(Math.sin(R * 23.4397) * Math.sin(L));
+  const jt = J2000 + ds + .0053 * Math.sin(M) - .0069 * Math.sin(2 * L);
+  const w = Math.acos((Math.sin(-.833 * R) - Math.sin(phi) * Math.sin(dec)) / (Math.cos(phi) * Math.cos(dec)));
+  const js = J2000 + .0009 + (w + lw) / (2 * Math.PI) + n + .0053 * Math.sin(M) - .0069 * Math.sin(2 * L);
+  const toDate = j => new Date((j + .5 - 2440588) * 864e5);
+  return isNaN(w) ? null : [toDate(jt - (js - jt)), toDate(js)];
+}
+const hm = d => d.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
 function getWx() {
   if (!wxPos) return;
-  const u = 'https://api.open-meteo.com/v1/forecast?latitude=' + wxPos[0] + '&longitude=' + wxPos[1] + '&current=temperature_2m,weather_code&daily=sunrise,sunset&forecast_days=1&timezone=auto' + (useF ? '&temperature_unit=fahrenheit' : '');
+  const st = sunTimes(+wxPos[0], +wxPos[1]);
+  $('sun').innerHTML = st ? ICON.up + '<span></span>' + ICON.down + '<span></span>' : '<span>No sunrise or sunset today</span>';
+  if (st) { const sp = $('sun').querySelectorAll('span'); sp[0].textContent = hm(st[0]); sp[1].textContent = hm(st[1]); }
+  const u = 'https://api.open-meteo.com/v1/forecast?latitude=' + wxPos[0] + '&longitude=' + wxPos[1] + '&current=temperature_2m,weather_code&forecast_days=1&timezone=auto' + (useF ? '&temperature_unit=fahrenheit' : '');
   fetch(u).then(r => r.json()).then(d => {
-    const t = Math.round(d.current.temperature_2m), c = d.current.weather_code;
-    $('sun').innerHTML = ICON.up + '<span></span>' + ICON.down + '<span></span>';
-    const sp = $('sun').querySelectorAll('span');
-    sp[0].textContent = tfmt(d.daily.sunrise[0]); sp[1].textContent = tfmt(d.daily.sunset[0]);
+    if (!d.current) throw 0;
     $('wx').innerHTML = ICON.cloud + '<span></span>';
-    $('wx').querySelector('span').textContent = t + '°' + (useF ? 'F' : 'C') + ' · ' + WX(c);
-    requestAnimationFrame(layout);
-  }).catch(() => { $('wx').textContent = 'Weather unavailable'; });
+    $('wx').querySelector('span').textContent = Math.round(d.current.temperature_2m) + '°' + (useF ? 'F' : 'C') + ' · ' + WX(d.current.weather_code);
+  }).catch(() => { $('wx').textContent = 'Weather resting, back soon'; }).finally(() => requestAnimationFrame(layout));
 }
 function locate() {
   if (!navigator.geolocation) { $('wx').textContent = 'Location not available'; return; }
